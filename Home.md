@@ -17,8 +17,7 @@ Files named: \<id\>.json, where id is the application id.
 - commandlineParameters (string)
 - currentWorkingDirectory (string)
 - tags (array of strings)
-- configuration (array)
-    - id
+- configuration (map from id (string) to object)
     - name
     - commandlineParamters
 - clusters (array of strings, clusterId's)
