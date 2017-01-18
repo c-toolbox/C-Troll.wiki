@@ -9,7 +9,7 @@ Welcome to the C-Troll wiki!
 - listeningPort (int)
 
 ## Application
-Files named: <id>.json, where id is the application id.
+Files named: \<id\>.json, where id is the application id.
 
 - name (string)
 - executable (string)
@@ -24,7 +24,7 @@ Files named: <id>.json, where id is the application id.
 - clusters (array of strings, clusterId's)
 
 ## Cluster
-Files named: <id>.json, where id is the cluster id.
+Files named: \<id\>.json, where id is the cluster id.
 
 - name (string)
 - enabled (bool)
