@@ -1,5 +1,39 @@
 Welcome to the C-Troll wiki!
 
+
+# Configuration
+
+## Config
+- applicationPath (string)
+- clusterPath (string)
+- listeningPort (int)
+
+## Application
+Files named: <id>.json, where id is the application id.
+
+- name (string)
+- executable (string)
+- baseDirectory (string)
+- commandlineParameters (string)
+- currentWorkingDirectory (string)
+- tags (array of strings)
+- configuration (array)
+    - id
+    - name
+    - commandlineParamters
+- clusters (array of strings, clusterId's)
+
+## Cluster
+Files named: <id>.json, where id is the cluster id.
+
+- name (string)
+- enabled (bool)
+- nodes (array of objects)
+    - id (string)
+    - name (string)
+    - ip (string)
+    - port (string)
+
 # Messages
 This document describes the stucture of messages being passed between the three parts of C-Troll (GUI, Core & Tray)
 
@@ -39,17 +73,17 @@ Sent whenever there is new information about applications/clusters.
     - name (string)
     - tags (array of strings)
     - clusters (array of strings (cluster id's)
-    - configurations (array)
+    - configurations (array of objects)
         - id
         - name
 - clusters (array)
     - id (string)
     - name (string)
     - enabled (bool)
-    - nodes (array)
+    - nodes (array of objects)
         - id
         - name
-- processes (array)
+- processes (array of objects)
     - id (int)
     - applicationId (string)
     - configurationId (string)
