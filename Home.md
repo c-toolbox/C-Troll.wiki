@@ -27,7 +27,7 @@ Files named: \<id\>.json, where id is the cluster id.
 
 - name (string)
 - enabled (bool)
-- nodes (map from id (string) to objects)
+- nodes (map from id (string) to object)
     - name (string)
     - ip (string)
     - port (string)
