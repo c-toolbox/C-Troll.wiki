@@ -52,13 +52,13 @@ Used to start / stop processes.
 
 ### TrayProcessLogMessage
 Sent whenever the tray receives a log message from any running process.
-- id (int, The process identifier)
+- processId (int, The process identifier)
 - stdOutLog (string)
 - stdErrorLog (string)
 
 ### TrayProcessStatus
 Sent whenever a process started or terminated.
-- id (int, The process identifier)
+- processId (int, The process identifier)
 - status (string, "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
 
 ## Core to GUI
