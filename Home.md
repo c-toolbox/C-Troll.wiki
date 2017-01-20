@@ -91,9 +91,9 @@ Sent whenever there is new information about applications/clusters.
 - processId (int)
 - applicationId (string)
 - clusterId (string)
-- nodeStatus (map from node id) (always data for all nodes)
+- nodeStatus (map from node id) (usually just one node)
     - (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
-- status (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
+- clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
 
 ### GuiProcessLogMessage
 - processId (int)
