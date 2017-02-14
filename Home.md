@@ -86,11 +86,13 @@ Sent whenever there is new information about applications/clusters.
     - applicationId (string)
     - configurationId (string)
     - clusterId (string)
-    - currentStatus
-        - time
-        - nodeStatus (map from node id)
-              - (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
-        - clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
+    - time
+    - nodeStatusHistory
+          - status (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
+          - time (double)
+          - node (string)
+    - clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
+    - clusterStatusTime (double)
 
 ### GuiProcessStatus
 - processId (int)
