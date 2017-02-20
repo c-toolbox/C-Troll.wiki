@@ -99,15 +99,28 @@ Sent whenever there is new information about applications/clusters.
 - applicationId (string)
 - clusterId (string)
 - nodeStatus (map from node id) (usually just one node)
-    - time
+    - time (double)
     - (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
 - clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
 
 ### GuiProcessLogMessage
+- time (double)
+- processId (int)
+- applicationId (string)
+- clusterId (string)
+- message (string)
+- node (string, node id)
+- type (string, "stdout" or "stderr")
+
+### GuiProcessLogMessageHistory
 - time
 - processId (int)
-- stdOut (string)
-- stdErr (string)
+- applicationId (string)
+- clusterId (string)
+- logMessages (map from nodeId)
+    - message (string)
+    - time (double)
+    - type (string, "stdout" or "stderr")
 
 ## GUI to Core 
 
