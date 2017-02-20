@@ -124,10 +124,13 @@ Sent whenever there is new information about applications/clusters.
 
 ## GUI to Core 
 
-### GuiCommand
+### GuiStartCommand
 - applicationId
-- command (string, "start", "kill", "exit", "restart")
 - configuration (string)
+
+### GuiProcessCommand
+- processId
+- command (string, "Restart" or "Stop")
 
 
 
