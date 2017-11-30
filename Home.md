@@ -70,10 +70,10 @@ Sent whenever there is new information about applications/clusters.
     - id (string)
     - name (string)
     - tags (array of strings)
-    - clusters (array of strings (cluster id's)
     - configurations (array of objects)
         - id
         - name
+        - clusters (array of strings)
 - clusters (array)
     - id (string)
     - name (string)
