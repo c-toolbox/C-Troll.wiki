@@ -132,6 +132,9 @@ Sent whenever there is new information about applications/clusters.
 - processId
 - command (string, "Restart" or "Stop")
 
+### GuiReloadConfigCommand
+(no parameters)
+
 
 
 
