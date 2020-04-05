@@ -10,7 +10,7 @@ The _Tray_ application loads a configuration file with a fixed name of `config-t
  > This specifies the port at which network connections are received.  On some operating systems, choosing a port < 1024 will require the application to run with elevated privileges.
 
 `secret` *optional* \[ string \]
- >  This value is a secret string that has to be sent by the `C-Troll` application in order to authenticate itself.  If the wrong string is send, any command is silently ignored.  The default value for this is the empty string, which disables authentication.
+ >  This value is a secret string that has to be sent by the `C-Troll` application in order to authenticate itself.  If the wrong string is send, any command is ignored.  The default value for this is the empty string, which disables authentication.
 
 ## C-Troll
 The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.  This JSON file is mandatory and has to contain three keys that specify paths.  All three paths are relative to the current working directory and thus the location of the `config.json` file.  The `applicationPath` specifies the location from which application configurations are loaded.  The `clusterPath` specifies the location from which the cluster information are loaded.  Finally, the `nodePath` specifies the location from which the information about nodes are loaded.  If any of these three folders does not exist, the program will exit with a failure.  The parsing of all three directories follow the same logic.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
@@ -67,6 +67,72 @@ Each file specifies a single application that can be started on a number of clus
  > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify two parameters; `name` specifies the name of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The `parameters` are the command-line parameters that are passed to the executable if this configuration is started.
 
 
+# Communication
+Communication between _C-Troll_ and the _Tray_ applications happens through the passing of JSON messages.  The fundamental structure for each of these messages is that they need to have a `type` key that specifies what type of message is contained in this package and a `version` number so that we can ensure that the protocol has not changed if either one of the two applications is updated.  Each message type has a fixed sender and a recipient.  What follows is a list of all message types that are used for communication between _C-Troll_ and the _Tray_ applications.
+
+## ProcessStatusMessage
+Sender: _Tray_
+Receiver: _C-Troll_
+
+This message is sent whenever the _Tray_ detects a change about a process that is running on the local machine.  These changes most commonly are whether a process was started, when it started running, whether it closed successfully, or if it was terminated.  This message type informs _C-Troll_ about this local change.
+
+`processId` \[ int \]
+ > This is the process id that was used to originally start the process (see [CommandMessage](#CommandMessage)).  This number was given to the _Tray_ by the _C-Troll_ application.
+
+`status` \[ "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", or "UnknownError" \]
+ > This field contains the new status that this process entered.  It is this transition that triggered the sending on this message type in the first place.  The "Starting" status is sent when the process has been started but is not yet running.  The "Running" status is sent when the application properly starts executing. "FailedToStart" is sent if the application could not be started correctly for whatever reason;  common reasons might be that a resources needed at load time was not present, the executable's file was not found, or the _Tray_ application has insufficient privileges to start the program. The "NormalExit" status is sent if the application closed gracefully. The "CrashExit" status is used if the process was terminated for whatever reason.  "TimedOut", "WriteError", "ReadError", and "UnknownError" should at the moment never be sent as a status message and are reserved for future functionalities.
+
+
+## CommandMessage
+Sender: _C-Troll_
+Receiver: _Tray_
+
+This message is sent from _C-Troll_ to the _Tray_ applications as a command to do something about a process, either to start, to exit, or to kill a process.
+
+`command` \[ "Start", "Kill", or "Exit" \]
+ > This value determines what the _Tray_ should do.  If this value is "Start" the executable that is provided will be started with the command-line arguments that are given in this command.  If this value is "Kill", the process with the provided ID will be terminated immediately.  If the value is "Exit", the process will quit gracefully instead.
+
+`executable` \[ string \]
+ > This is the name of the executable that is to be started with this process id.
+
+` forwardOutErr` \[ boolean \]
+ > This value is currently unused.
+
+`id` \[ integer \]
+ > This is the ID that the _Tray_ application has to use whenever it is communicating information about this process.  This ID is also used by _C-Troll_ when signalling to Exit or Kill this process.
+
+`secret` \[ string \]
+ > If the receiving _Tray_ application requires a secret to authenticate a valid message, this string has to be the same as the string defined in the `config-tray.json` configuration file for the _Tray_, if it is not, an [InvalidAuthMessage](#InvalidAuthMessage) is returned to the _C-Troll_.  If the _Tray_ was configured without a secret message, the value for this key must be empty.
+
+`commandlineArguments` \[ string \]
+ > These are all of the commandline arguments that should be passed to the executable when starting the process.
+
+`workingDirectory` \[ string \]
+ > This is the working directory from which the application should be started
+
+## InvalidAuthMessage
+Sender: _Tray_
+Receiver: _C-Troll_
+
+This message is sent when the _Tray_ received a [CommandMessage](#CommandMessage) that did not have the correct secret, this message is sent back to the _C-Troll_ application.
+
+## KillAllMessage
+Sender: _C-Troll_
+Receiver: _Tray_
+
+This message is sent by _C-Troll_ to the _Tray_ to command the _Tray_ to kill all processes that are currently running.  This message can be used if bugs have arisen that caused the _C-Troll_'s and the _Tray_'s state to diverge.  For example if C-Troll thinks a process is no longer running and thus has no UI option to stop a process.
+
+`secret` \[ string \]
+ > If the receiving _Tray_ application requires a secret to authenticate a valid message, this string has to be the same as the string defined in the `config-tray.json` configuration file for the _Tray_, if it is not, an [InvalidAuthMessage](#InvalidAuthMessage) is returned to the _C-Troll_.  If the _Tray_ was configured without a secret message, the value for this key must be empty.
+
+## TrayStatusMessage
+Sender: _Tray_
+Receiver: _C-Troll_
+
+This message is sent whenever there is a new initial _C-Troll_ connection to the _Tray_.  This message will inform the _C-Troll_ about the current state of the _Tray_.  Currently, only the list of process id's that are running on the _Tray_ are sent back to _C-Troll_.
+
+`runningProcesses` \[ list of integers \]
+ > A list of all process id's that are currently running on this _Tray_.
 
 
 # Old C-Troll
