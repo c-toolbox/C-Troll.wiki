@@ -72,6 +72,7 @@ Communication between _C-Troll_ and the _Tray_ applications happens through the 
 
 ## ProcessStatusMessage
 Sender: _Tray_
+
 Receiver: _C-Troll_
 
 This message is sent whenever the _Tray_ detects a change about a process that is running on the local machine.  These changes most commonly are whether a process was started, when it started running, whether it closed successfully, or if it was terminated.  This message type informs _C-Troll_ about this local change.
@@ -85,6 +86,7 @@ This message is sent whenever the _Tray_ detects a change about a process that i
 
 ## CommandMessage
 Sender: _C-Troll_
+
 Receiver: _Tray_
 
 This message is sent from _C-Troll_ to the _Tray_ applications as a command to do something about a process, either to start, to exit, or to kill a process.
@@ -112,6 +114,7 @@ This message is sent from _C-Troll_ to the _Tray_ applications as a command to d
 
 ## InvalidAuthMessage
 Sender: _Tray_
+
 Receiver: _C-Troll_
 
 This message is sent when the _Tray_ received a [CommandMessage](#CommandMessage) that did not have the correct secret, this message is sent back to the _C-Troll_ application.
@@ -127,6 +130,7 @@ This message is sent by _C-Troll_ to the _Tray_ to command the _Tray_ to kill al
 
 ## TrayStatusMessage
 Sender: _Tray_
+
 Receiver: _C-Troll_
 
 This message is sent whenever there is a new initial _C-Troll_ connection to the _Tray_.  This message will inform the _C-Troll_ about the current state of the _Tray_.  Currently, only the list of process id's that are running on the _Tray_ are sent back to _C-Troll_.
