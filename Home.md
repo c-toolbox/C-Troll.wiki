@@ -84,15 +84,12 @@ This message is sent whenever the _Tray_ detects a change about a process that i
  > This field contains the new status that this process entered.  It is this transition that triggered the sending on this message type in the first place.  The "Starting" status is sent when the process has been started but is not yet running.  The "Running" status is sent when the application properly starts executing. "FailedToStart" is sent if the application could not be started correctly for whatever reason;  common reasons might be that a resources needed at load time was not present, the executable's file was not found, or the _Tray_ application has insufficient privileges to start the program. The "NormalExit" status is sent if the application closed gracefully. The "CrashExit" status is used if the process was terminated for whatever reason.  "TimedOut", "WriteError", "ReadError", and "UnknownError" should at the moment never be sent as a status message and are reserved for future functionalities.
 
 
-## CommandMessage
+## StartCommandMessage
 Sender: _C-Troll_
 
 Receiver: _Tray_
 
-This message is sent from _C-Troll_ to the _Tray_ applications as a command to do something about a process, either to start, to exit, or to kill a process.
-
-`command` \[ "Start", "Kill", or "Exit" \]
- > This value determines what the _Tray_ should do.  If this value is "Start" the executable that is provided will be started with the command-line arguments that are given in this command.  If this value is "Kill", the process with the provided ID will be terminated immediately.  If the value is "Exit", the process will quit gracefully instead.
+This message is sent from _C-Troll_ to the _Tray_ applications as a command to start a new process.
 
 `executable` \[ string \]
  > This is the name of the executable that is to be started with this process id.
@@ -111,6 +108,19 @@ This message is sent from _C-Troll_ to the _Tray_ applications as a command to d
 
 `workingDirectory` \[ string \]
  > This is the working directory from which the application should be started
+
+## ExitCommandMessage
+Sender: _C-Troll_
+
+Receiver: _Tray_
+
+This message is sent from _C-Troll_ to the _Tray_ applications as a command to stop a running process.
+
+`id` \[ integer \]
+ > The id of the process that is to be terminated.
+
+`secret` \[ string \]
+ > If the receiving _Tray_ application requires a secret to authenticate a valid message, this string has to be the same as the string defined in the `config-tray.json` configuration file for the _Tray_, if it is not, an [InvalidAuthMessage](#InvalidAuthMessage) is returned to the _C-Troll_.  If the _Tray_ was configured without a secret message, the value for this key must be empty.
 
 ## InvalidAuthMessage
 Sender: _Tray_
