@@ -1,6 +1,6 @@
 C-Troll is split into two applications, the _Tray_, which is an application that has to be running on every computer that should be able to start an application.  The second application is _C-Troll_ which is the controlling application to a number of _Tray_ applications.
 
-The _C-Troll_ application will create JSON messages that are sent to the _Tray_ applications that will instruct the _Tray_ to execute a specific command.  The most common commands are to *start* or to *exit* a program.  Nodes controlled by _C-Troll_ are organized as clusters, in which a node can belong to any number of clusters.
+The _C-Troll_ application will create JSON messages that are sent to the _Tray_ applications that will instruct the _Tray_ to execute a specific command.  The most common commands are to *start* or to *exit* a program.  Nodes controlled by _C-Troll_ are organized as clusters, in which a node can belong to any number of clusters.  If the `secret` key is specified in the configuration file of the _Tray_ or any `Node` of the _C-Troll_ application, that application encrypts and decrypts all of it's traffic between the _Tray_ and the _C-Troll_ using that secret as a password.  This means that strange error messages might arrive (mostly complaining about unknown message types), if a wrong password is being used.  See below for more information.
 
 # Configuration
 ## Tray
@@ -66,6 +66,12 @@ Each file specifies a single application that can be started on a number of clus
 `clusters` \[ list of strings \]
  > This specifies the list of clusters on which this application can be started.  Each value in this list has to correspond to a `Cluster::name` also loaded by the configuration files.  If a value in this list does not correspond to the name of a cluster, the loading of the configuration files will fail.
 
+`shouldForwardMessages` *optional* \[ boolean \]
+ > This value controls whether child processes on the trays should forward their StdOut and StdErr message pipes to the C-Troll application.  Messages are being transmitted whenever they arrive at the Tray, i.e., when the stream is flushed by the child process.
+
+`delay` *optional* \[ number \]
+ > This value specifies a delay in milliseconds that the C-Troll application should wait between starting each node in a cluster.  The default value is the same as specifying `0` meaning that no waiting occurs.
+
 `configurations` *optional* \[ list of objects \]
  > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify two parameters; `name` specifies the name of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The `parameters` are the command-line parameters that are passed to the executable if this configuration is started.
 
@@ -98,7 +104,7 @@ This message is sent from _C-Troll_ to the _Tray_ applications as a command to s
  > This is the name of the executable that is to be started with this process id.
 
 ` forwardOutErr` \[ boolean \]
- > This value is currently unused.
+ > This value specifies whether the child process should forward its StdOut and StdErr messages to the C-Troll application
 
 `id` \[ integer \]
  > This is the ID that the _Tray_ application has to use whenever it is communicating information about this process.  This ID is also used by _C-Troll_ when signalling to Exit or Kill this process.
@@ -152,141 +158,8 @@ This message is sent whenever there is a new initial _C-Troll_ connection to the
  > A list of all process id's that are currently running on this _Tray_.
 
 
-# Old C-Troll
+# Encryption
+In the _Tray_ application's configuration file, the `secret` key can be used to enable encrypted traffic for that particular _Tray_.  If a _Tray_ specifies a `secret`, then the _C-Troll_'s `Node` configuration for that particular _Tray_ *must* contain a `secret` configuration as well.  If either the _Tray_ or the _C-Troll_'s `Node` has a `secret` key specified, the application encrypts and decrypts all incoming traffic using the `secret` as a password.
 
-## Config
-- applicationPath (string)
-- clusterPath (string)
-- listeningPort (int)
-
-## Application
-Files named: \<id\>.json, where id is the application id.
-
-- name (string)
-- executable (string)
-- baseDirectory (string)
-- commandlineParameters (string)
-- currentWorkingDirectory (string)
-- tags (array of strings)
-- configuration (map from id (string) to object)
-    - name
-    - commandlineParamters
-- clusters (array of strings, clusterId's)
-
-## Cluster
-Files named: \<id\>.json, where id is the cluster id.
-
-- name (string)
-- enabled (bool)
-- nodes (map from id (string) to object)
-    - name (string)
-    - ip (string)
-    - port (string)
-
-# Messages
-This document describes the stucture of messages being passed between the three parts of C-Troll (GUI, Core & Tray)
-
-## Core to Tray
-
-### TrayCommand
-Used to start / stop processes.
-
-- id (int)
-- command (string: "Start" / "Kill" / "Exit")
-- executable (string)
-- baseDirectory (string)
-- currentWorkingDirectory (string)
-- commandlineParameter (string)
-- environmentVariables (string NAME,VALUE;NAME,VALUE)
-
-## Tray to Core
-
-### TrayProcessLogMessage
-Sent whenever the tray receives a log message from any running process.
-- processId (int, The process identifier)
-- stdOutLog (string)
-- stdErrorLog (string)
-
-### TrayProcessStatus
-Sent whenever a process started or terminated.
-- processId (int, The process identifier)
-- status (string, "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
-
-## Core to GUI
-
-### GuiInit
-Sent whenever there is new information about applications/clusters.
-
-- applications (array)
-    - id (string)
-    - name (string)
-    - tags (array of strings)
-    - configurations (array of objects)
-        - id
-        - name
-        - clusters (array of strings)
-- clusters (array)
-    - id (string)
-    - name (string)
-    - enabled (bool)
-    - nodes (array of objects)
-        - id
-        - name
-- processes (array of objects)
-    - id (int)
-    - applicationId (string)
-    - configurationId (string)
-    - clusterId (string)
-    - time
-    - nodeStatusHistory
-          - status (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
-          - time (double)
-          - node (string)
-    - clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
-    - clusterStatusTime (double)
-
-### GuiProcessStatus
-- processId (int)
-- applicationId (string)
-- clusterId (string)
-- nodeStatus (map from node id) (usually just one node)
-    - time (double)
-    - (string, "Starting", "Running", "NormalExit", "CrashExit", "FailedToStart", "TimedOut", "WriteError", "ReadError", "UnknownError")
-- clusterStatus (string, "Starting", "Running", "Exit", "PartialExit", "CrashExit") 
-
-### GuiProcessLogMessage
-- time (double)
-- processId (int)
-- applicationId (string)
-- clusterId (string)
-- message (string)
-- node (string, node id)
-- type (string, "stdout" or "stderr")
-
-### GuiProcessLogMessageHistory
-- time
-- processId (int)
-- applicationId (string)
-- clusterId (string)
-- logMessages (map from nodeId)
-    - message (string)
-    - time (double)
-    - type (string, "stdout" or "stderr")
-
-## GUI to Core 
-
-### GuiStartCommand
-- applicationId
-- configuration (string)
-
-### GuiProcessCommand
-- processId
-- command (string, "Restart" or "Stop")
-
-### GuiReloadConfigCommand
-(no parameters)
-
-
-
-
+The `secret` between each _Tray_ and _C-Troll_ can be different (or some of the _Tray_s might not use a `secret` at all).
 
