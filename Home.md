@@ -159,7 +159,42 @@ This message is sent whenever there is a new initial _C-Troll_ connection to the
 
 
 # Encryption
-In the _Tray_ application's configuration file, the `secret` key can be used to enable encrypted traffic for that particular _Tray_.  If a _Tray_ specifies a `secret`, then the _C-Troll_'s `Node` configuration for that particular _Tray_ *must* contain a `secret` configuration as well.  If either the _Tray_ or the _C-Troll_'s `Node` has a `secret` key specified, the application encrypts and decrypts all incoming traffic using the `secret` as a password.
+In the _Tray_ application's configuration file, the `secret` key can be used to enable encrypted traffic for that particular _Tray_.  If a _Tray_ specifies a `secret`, then the _C-Troll_'s `Node` configuration for that particular _Tray_ *must* contain a `secret` configuration as well.  If either the _Tray_ or the _C-Troll_'s `Node` has a `secret` key specified, the application encrypts and decrypts all incoming traffic using the `secret` as a password.  The details of the encryption algorithm exists [here](https://wiki.qt.io/SimpleCrypt_algorithm_details), but the short version is that it is by no means to be considered a cryptographically safe encryption.
 
 The `secret` between each _Tray_ and _C-Troll_ can be different (or some of the _Tray_s might not use a `secret` at all).
 
+## Example
+`config-tray.json`  for _Tray_ \#1
+```json
+{
+  "port": 5000,
+  "secret": "super-secret-password"
+}
+```
+`config-tray.json`  for _Tray_ \#2
+```json
+{
+  "port": 5001,
+  "secret": ""
+}
+```
+
+Node configuration `node1.json` for _C-Troll:
+```json
+{
+  "name": "Home",
+  "ip": "localhost",
+  "port": 5000,
+  "secret": "super-secret-password"
+}
+```
+Node configuration `node2.json` for _C-Troll:
+```json
+{
+  "name": "Home",
+  "ip": "localhost",
+  "port": 5001
+}
+```
+
+In this example, all traffic going both ways between _C-Troll_ and _Tray_ \#1 is encrypted using the `super-secret-password`, whereas the traffic between _C-Troll_ and _Tray_ \#2 is not encrypted.
