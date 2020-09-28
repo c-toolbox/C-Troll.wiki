@@ -12,6 +12,9 @@ The _Tray_ application loads a configuration file with a fixed name of `config-t
 `secret` *optional* \[ string \]
  >  This value is a secret string that has to be sent by the `C-Troll` application in order to authenticate itself.  If the wrong string is send, any command is ignored.  The default value for this is the empty string, which disables authentication.
 
+`showWindow` *optional* \[ boolean \]
+ > If this value is set to `true`, the window of the Tray will be shown.  Otherwise, the default, the application will automatically be minimized to a tray application
+
 ## C-Troll
 The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.  This JSON file is mandatory and has to contain three keys that specify paths.  All three paths are relative to the current working directory and thus the location of the `config.json` file.  The `applicationPath` specifies the location from which application configurations are loaded.  The `clusterPath` specifies the location from which the cluster information are loaded.  Finally, the `nodePath` specifies the location from which the information about nodes are loaded.  If any of these three folders does not exist, the program will exit with a failure.  The parsing of all three directories follow the same logic.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
 
