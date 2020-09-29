@@ -16,7 +16,25 @@ The _Tray_ application loads a configuration file with a fixed name of `config-t
  > If this value is set to `true`, the window of the Tray will be shown.  Otherwise, the default, the application will automatically be minimized to a tray application
 
 ## C-Troll
-The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.  This JSON file is mandatory and has to contain three keys that specify paths.  All three paths are relative to the current working directory and thus the location of the `config.json` file.  The `applicationPath` specifies the location from which application configurations are loaded.  The `clusterPath` specifies the location from which the cluster information are loaded.  Finally, the `nodePath` specifies the location from which the information about nodes are loaded.  If any of these three folders does not exist, the program will exit with a failure.  The parsing of all three directories follow the same logic.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+
+
+### `config.json`
+The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.
+
+`applicationPath` \[ string \]
+ > Specifies the location relative to the current working directory from which application configurations are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+
+`clusterPath` \[ string \]
+ > Specifies the location relative to the current working directory from which the cluster information are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+
+`nodePath` \[ string \]
+ > Specifies the location relative to the current working directory from which the information about nodes are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+
+`removalTimeout` \[ integer \]
+ > Specifies the timeout (in milliseconds) after which a successfully finished process is removed from the process list.  The default value for this is 15000 ms or 15 seconds
+
+`tagColors` \[ array \]
+ > This array specifies the colors used for tags in _C-Troll_.  Each object must have a `r`, `g`, and `b` key that specifies the colors in RGB space, where each value must be between 0 and 255.  Each object can also have an optional `tag` entry that is a string which specifies if this color applies to a specific tag used in an application.  The order of colors that are used for all tags that are not specified is undefined but will remain the same as long as no tags are added.
 
 ### Nodes
 Each node file specifies the information about a single node (i.e., computer) that can be controlled by the _C-Troll_ applications.  The configuration file has the following specifications:
