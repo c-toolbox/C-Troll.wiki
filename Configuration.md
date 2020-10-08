@@ -54,6 +54,9 @@ Each node file specifies the information about a single node (i.e., computer) th
 `secret` *optional* \[ string \]
  > The optional secret string that is used to authenticate communication with the _Tray_ application.  The value specified in here has to be the same as specified in the `config-tray.json` configuration of the node.
 
+`description` *optional* \[ string \]
+ > A human-readable description of the Node that is presented to the user as tooltips in the editor and the _C-Troll_ applications
+
 ### Clusters
 Each cluster specifies a group of nodes that are controlled as a unit.  The _cluster_ is the atomic unit at which commands in _C-Troll_ are operated, so if, for example, a single node needs to be controlled, it has to be managed as a cluster that contains only the one node.
 
@@ -63,6 +66,9 @@ Each cluster specifies a group of nodes that are controlled as a unit.  The _clu
 `enabled` *optional* \[ boolean \}
  > This value specifies whether the cluster that is described in this configuration file is active or not.  If this value is set to `false`, it is the same behavior as if this configuration file doesn't exist in the first place.  The default value for this is `true`.
 
+`description` *optional* \[ string \]
+ > A human-readable description of the Cluster that is presented to the user as tooltips in the editor and the _C-Troll_ applications
+ 
 `nodes` \[ list of strings \]
  > This is a list of all of the names of nodes that belong to this cluster.  Each value in this list have to correspond to the `Node::name` also loaded in these configuration files.  If a value specifies a name that does not belong to any node, the loading of the configuration file fails.
 
@@ -93,41 +99,8 @@ Each file specifies a single application that can be started on a number of clus
 `delay` *optional* \[ number \]
  > This value specifies a delay in milliseconds that the C-Troll application should wait between starting each node in a cluster.  The default value is the same as specifying `0` meaning that no waiting occurs.
 
+`description` *optional* \[ string \]
+ > A human-readable description of the Program that is presented to the user as tooltips in the editor and the _C-Troll_ applications
+
 `configurations` *optional* \[ list of objects \]
- > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify two parameters; `name` specifies the name of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The `parameters` are the command-line parameters that are passed to the executable if this configuration is started.
-
-## Example
-`config-tray.json`  for _Tray_ \#1
-```json
-{
-  "port": 5000,
-  "secret": "super-secret-password"
-}
-```
-`config-tray.json`  for _Tray_ \#2
-```json
-{
-  "port": 5001,
-  "secret": ""
-}
-```
-
-Node configuration `node1.json` for _C-Troll:
-```json
-{
-  "name": "Home",
-  "ip": "localhost",
-  "port": 5000,
-  "secret": "super-secret-password"
-}
-```
-Node configuration `node2.json` for _C-Troll:
-```json
-{
-  "name": "Home",
-  "ip": "localhost",
-  "port": 5001
-}
-```
-
-In this example, all traffic going both ways between _C-Troll_ and _Tray_ \#1 is encrypted using the `super-secret-password`, whereas the traffic between _C-Troll_ and _Tray_ \#2 is not encrypted.
+ > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify two parameters; `name` specifies the name of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The `parameters` are the command-line parameters that are passed to the executable if this configuration is started.  Lastly, the `description` parameter can be used as a human-readable description describing what the configuration can be used for
