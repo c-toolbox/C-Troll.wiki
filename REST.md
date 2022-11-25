@@ -29,9 +29,9 @@ Returns: Nothing
 
 Starts the defined program through _C-Troll_.  This command does *not* check whether the program is already running and will start the same program multiple times.
 
-### Example:
-PowerShell (no password): `Invoke-WebRequest -Uri "http://localhost:8000/program/start" -Method POST -Body @{program="Calc";cluster="Local";configuration="Default"}`
-PowerShell (with username "abc" and password "def"): `Invoke-WebRequest -Uri "http://localhost:8000/program/start" -Method POST -Body @{program="Calc";cluster="Local";configuration="Default"} -Headers @{Authorization = "Basic $([System.Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes("abc:def")))"}`
+### Examples
+- PowerShell (no password): `Invoke-WebRequest -Uri "http://localhost:8000/program/start" -Method POST -Body @{program="Calc";cluster="Local";configuration="Default"}`
+- PowerShell (with username "abc" and password "def"): `Invoke-WebRequest -Uri "http://localhost:8000/program/start" -Method POST -Body @{program="Calc";cluster="Local";configuration="Default"} -Headers @{Authorization = "Basic $([System.Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes("abc:def")))"}`
 
 ## `/program/stop`
 Parameters:
