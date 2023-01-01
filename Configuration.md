@@ -121,5 +121,8 @@ Each file specifies a single program that can be started on a number of clusters
 `description` *optional* \[ string \]
  > A human-readable description of the Program that is presented to the user as tooltips in the editor and the _C-Troll_ applications
 
+`preStart` *optional* \[ string \]
+ > A script that gets executed on the C-Troll computer before this program starts
+
 `configurations` *optional* \[ list of objects \]
  > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify the `name` of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The optional `parameters` are the command-line parameters that are passed to the executable if this configuration is started.  Lastly, the `description` parameter can be used as a human-readable description describing what the configuration can be used for
