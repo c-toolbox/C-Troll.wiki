@@ -4,6 +4,8 @@ The _C-Troll_ application will create JSON messages that are sent to the _Tray_ 
 
 [[Configuration]]
 
+[[Updating Configuration files from v1 to v2]]
+
 [[Communication]]
 
 [[REST]]
