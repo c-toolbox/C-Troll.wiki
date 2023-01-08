@@ -1,6 +1,6 @@
 # Configuration
 ## Tray
-The _Tray_ application loads a configuration file with a fixed name of `config-tray.json` from the current working directory.  This file is optional and if it does not exist, a default one will be created automatically.  The specification for this configuration file is:
+The _Tray_ application loads a configuration file with a fixed name of `config-tray.json` from the current working directory.  This file is optional and if it does not exist, a default one will be created automatically.  The path to the configuration file can also be specified in a system environment variable called `CTRAY_CONFIG`.  The specification for this configuration file is:
 
 [JSON schema file](https://github.com/c-toolbox/C-Troll/blob/master/resources/schema/application/tray.schema.json)
 
@@ -23,22 +23,22 @@ The _Tray_ application loads a configuration file with a fixed name of `config-t
 [JSON schema file](https://github.com/c-toolbox/C-Troll/blob/master/resources/schema/application/ctroll.schema.json)
 
 ### `config.json`
-The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.
+The _C-Troll_ application loads a configuration with a fixed name of `config.json` from the current working directory.  The path to the configuration file can also be specified in a system environment variable called `CTROLL_CONFIG`.
 
 `applicationPath` \[ string \]
- > Specifies the location relative to the current working directory from which application configurations are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+ > Specifies the location relative to the configuration file from which application configurations are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
 
 `clusterPath` \[ string \]
- > Specifies the location relative to the current working directory from which the cluster information are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+ > Specifies the location relative to the configuration file from which the cluster information are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
 
 `nodePath` \[ string \]
- > Specifies the location relative to the current working directory from which the information about nodes are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
+ > Specifies the location relative to the configuration file from which the information about nodes are loaded.  Every file with the `.json` extension will be automatically added, even if they are in subdirectories.
 
 `removalTimeout` \[ integer \]
  > Specifies the timeout (in milliseconds) after which a successfully finished process is removed from the process list.  The default value for this is 15000 ms or 15 seconds
 
 `logRotation` \[ object \]
- > If this value is present, a regular log rotation is performed in which the created log file is purged and optionally backed up before.  This object has two optional keys `frequency` \[ integer \] which specifies the frequency of log rotations in hours and `keepPrevious` \[ boolean \] that determines whether the previous logs should be backed up or not. The log backups follow the naming scheme `log_ctroll_{date}-{index}.txt` where the `date` is the date at which the log rotation was performed and an optional `index` for the case when there are more than one log rotations per day.
+ > If this value is present, a regular log rotation is performed in which the created log file is purged and optionally backed up before.  This object has two optional keys `frequency` \[ integer \] which specifies the frequency of log rotations in hours and `keepPrevious` \[ boolean \] that determines whether the previous logs should be backed up or not. The log backups follow the naming scheme `log_ctroll_{date}-{index}.txt` where the `date` is the date at which the log rotation was performed and an optional `index` for the case when there are more than one log rotations per day.  The log files are stored in the same directory where the configuration files are located.
 
 `showShutdownButton` *optional* \[ boolean \]
  > If this is set to true, the cluster widgets will show the option to completely shut down the nodes in addition to restarting them.
