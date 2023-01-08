@@ -40,6 +40,9 @@ The _C-Troll_ application loads a configuration with a fixed name of `config.jso
 `logRotation` \[ object \]
  > If this value is present, a regular log rotation is performed in which the created log file is purged and optionally backed up before.  This object has two optional keys `frequency` \[ integer \] which specifies the frequency of log rotations in hours and `keepPrevious` \[ boolean \] that determines whether the previous logs should be backed up or not. The log backups follow the naming scheme `log_ctroll_{date}-{index}.txt` where the `date` is the date at which the log rotation was performed and an optional `index` for the case when there are more than one log rotations per day.
 
+`showShutdownButton` *optional* \[ boolean \]
+ > If this is set to true, the cluster widgets will show the option to completely shut down the nodes in addition to restarting them.
+
 `tagColors` \[ array \]
  > This array specifies the colors used for tags in _C-Troll_.  Each object must have a `r`, `g`, and `b` key that specifies the colors in RGB space, where each value must be between 0 and 255.  Each object can also have an optional `tag` entry that is a string which specifies if this color applies to a specific tag used in an application.  The order of colors that are used for all tags that are not specified is undefined but will remain the same as long as no tags are added.  The default colors are a subset of the colors from [here](https://en.wikipedia.org/wiki/Help:Distinguishable_colors).
 
