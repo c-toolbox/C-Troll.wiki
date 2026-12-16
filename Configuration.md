@@ -129,3 +129,101 @@ Each file specifies a single program that can be started on a number of clusters
 
 `configurations` *optional* \[ list of objects \]
  > Configurations are optional ways of starting the application with specific command-line parameters.  Each value of this list has to specify the `name` of the configuration that is used internally as well as for the human-readable string.  All configurations for a specific application have to be unique.  The optional `parameters` are the command-line parameters that are passed to the executable if this configuration is started.  Lastly, the `description` parameter can be used as a human-readable description describing what the configuration can be used for
+
+
+### Programs from Lua scripts
+Programs can also be described by Lua scripts, as well as by JSON files. A script is a file with the `.lua` extension in the program folder (`applicationPath`) or any of its subfolders. Scripts are useful when many programs follow the same pattern. For example, a script can create one program for each installed version of an application, where JSON would need a separate file for every version.
+
+C-Troll runs every script when it starts. A program created by a script behaves exactly like a program from a JSON file. It is checked against the same schema, can be started on the same clusters, and is shown in the same lists.
+
+#### What a script returns
+A script has to `return` exactly one table, which is either:
+
+- **a single program**: a table with the same keys as a program JSON file (see [Programs](#programs)), or
+- **a list of programs**: a list of such tables. An empty table (`return {}`) is an empty list and creates no programs. A script can return `{}` to add nothing, for example on a computer where the application is not installed.
+
+```lua
+-- Creates one program for every installed version of an application
+local root = "C:/Programs/Example"
+
+local versions = ctroll.directories(root)
+if not versions then
+  -- The folder does not exist on this computer, so there is nothing to add
+  return {}
+end
+
+local programs = {}
+for _, version in ipairs(versions) do
+  local folder = root .. "/" .. version
+  local executable = folder .. "/bin/example.exe"
+
+  if ctroll.exists(executable) then
+    table.insert(programs, {
+      version = 1,
+      name = "Example " .. version,
+      executable = executable,
+      workingDirectory = folder,
+      tags = { "example" },
+      delay = 250,
+      configurations = {
+        { name = "Default" },
+        { name = "Windowed", parameters = "--windowed" }
+      },
+      clusters = {
+        { name = "Local" }
+      }
+    })
+  end
+end
+
+return programs
+```
+
+A shorter example is in [`example/applications/generated.lua`](https://github.com/c-toolbox/C-Troll/blob/master/example/applications/generated.lua).
+
+#### How Lua values are converted
+The returned table is converted into the same structure as a JSON file:
+
+| Lua | Becomes |
+|---|---|
+| Table whose keys are exactly `1, 2, …, n` | List |
+| Table whose keys are all strings | Object |
+| Empty table `{}` | Empty list |
+| String, boolean | String, boolean |
+| Integer (`250`) | Integer |
+| Number with a fraction (`1.5`, or the result of `/`) | Floating-point number |
+
+These cause an error:
+- A table that mixes list entries and named keys
+- A list with holes, for example `{ "a", nil, "c" }`
+- Any other type of value, such as a function
+
+Integer fields such as `delay` should be written as integers. In Lua, `/` always gives a floating-point number (`1000 / 2` is `500.0`), so use `//` for integer division.
+
+A key that is set to `nil` does not exist, so `description = nil` is the same as leaving `description` out.
+
+#### Available functions
+A script can use the full Lua standard library (`string`, `table`, `math`, `os`, `io`, …). For example, it can read environment variables with `os.getenv` or read files with `io.open`.
+
+The Lua standard library cannot list the contents of a folder, so C-Troll adds these functions:
+
+| Function | Returns |
+|---|---|
+| `ctroll.directories(path)` | A sorted list of the names of all subfolders of `path`, or `nil` and an error message if `path` can't be read |
+| `ctroll.files(path)` | A sorted list of the names of all files in `path`, or `nil` and an error message if `path` can't be read |
+| `ctroll.exists(path)` | `true` if a file or folder exists at `path`, otherwise `false` |
+
+All paths and names are UTF-8 strings. Relative paths, in these functions and in the standard library, are relative to the **working directory of C-Troll**, not to the script. Absolute paths are the safer choice.
+
+#### Loading and errors
+- **One file at a time:** If a script fails to run, or any of its programs is invalid, *none* of that script's programs are loaded. Programs from other files are not affected.
+- **Error messages:** Errors are logged with the script's file name and line number, for example `generated.lua:12: …`. If one program in a returned list is invalid, the message names its position (counting from 1) and its name, for example `Program #2 ('Example 1.1'): …`.
+- **Unique names:** Program names have to be unique across all JSON files and Lua scripts. This is easy to get wrong when a script creates many programs. If several programs share a name, only the first one is used and an error is logged.
+- **Unknown names:** Programs from scripts must refer to existing clusters and nodes, just like JSON files.
+- **Script format:** Scripts must be Lua source text; precompiled Lua bytecode is rejected. A UTF-8 byte order mark at the start of the file is allowed.
+
+#### Things to keep in mind
+- **Every** `.lua` file in the program folder and its subfolders is run as a program script. Helper code that is shared between scripts must be stored outside the program folder, and loaded from there with `dofile` or `require`.
+- C-Troll reloads its configuration when a script changes. It only watches the scripts themselves, not the folders or files that a script reads. If a new version of an application is installed, C-Troll has to be restarted, or the script saved again, before the new program appears.
+- Scripts run on the computer that runs C-Troll, not on the nodes. `ctroll.exists` and `ctroll.directories` check that computer's file system. This matters if the nodes do not have the same folder layout.
+- The Editor cannot edit Lua scripts. Double-clicking a script in the Editor opens it in the application that is registered for `.lua` files.
